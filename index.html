@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+    }
+    
+    .form-section {
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 2px solid #eee;
+    }
+    
+    .form-section:last-child {
+      border-bottom: none;
+    }
+    
+    h2 {
+      color: #555;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #666;
+      font-weight: bold;
+    }
+    
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    button {
+      padding: 10px 20px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    .btn-primary {
+      background: #007bff;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #0056b3;
+    }
+    
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #545b62;
+    }
+    
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: #c82333;
+    }
+    
+    .message {
+      padding: 15px;
+      margin-top: 10px;
+      border-radius: 4px;
+      display: none;
+    }
+    
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+    
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+    
+    .bugs-list {
+      margin-top: 20px;
+    }
+    
+    .bug-item {
+      background: #f9f9f9;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-left: 4px solid #007bff;
+      border-radius: 4px;
+    }
+    
+    .bug-item h3 {
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .bug-info {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+    
+    .bug-item button {
+      margin-top: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🐛 Bug Tracker</h1>
+    
+    <!-- Create Bug Form -->
+    <div class="form-section">
+      <h2>Create New Bug</h2>
+      <form id="createBugForm">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input type="text" id="title" placeholder="Bug title" required>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Bug description"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="priority">Priority</label>
+          <select id="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Create Bug</button>
+        <div id="createMessage" class="message"></div>
+      </form>
+    </div>
+    
+    <!-- Get All Bugs -->
+    <div class="form-section">
+      <h2>All Bugs</h2>
+      <button onclick="getAllBugs()" class="btn-secondary">Refresh List</button>
+      <div id="bugsList" class="bugs-list"></div>
+      <div id="listMessage" class="message"></div>
+    </div>
+    
+    <!-- Update Bug Form -->
+    <div class="form-section">
+      <h2>Update Bug</h2>
+      <div class="form-group">
+        <label for="updateId">Bug ID</label>
+        <input type="number" id="updateId" placeholder="Enter bug ID" min="1">
+      </div>
+      <div class="form-group">
+        <label for="updateStatus">Status</label>
+        <select id="updateStatus">
+          <option value="open">Open</option>
+          <option value="in-progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      <button onclick="updateBug()" class="btn-primary">Update Bug</button>
+      <div id="updateMessage" class="message"></div>
+    </div>
+    
+    <!-- Delete Bug Form -->
+    <div class="form-section">
+      <h2>Delete Bug</h2>
+      <div class="form-group">
+        <label for="deleteId">Bug ID</label>
+        <input type="number" id="deleteId" placeholder="Enter bug ID to delete" min="1">
+      </div>
+      <button onclick="deleteBug()" class="btn-danger">Delete Bug</button>
+      <div id="deleteMessage" class="message"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000";
+
+    // Show message
+    function showMessage(elementId, message, type) {
+      const messageEl = document.getElementById(elementId);
+      messageEl.textContent = message;
+      messageEl.className = `message ${type}`;
+      setTimeout(() => {
+        messageEl.className = "message";
+      }, 3000);
+    }
+
+    // Create Bug
+    document.getElementById("createBugForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const bug = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        priority: document.getElementById("priority").value,
+        status: "open"
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/bugs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bug)
+        });
+
+        if (res.ok) {
+          const created = await res.json();
+          showMessage("createMessage", `✓ Bug created with ID: ${created.id}`, "success");
+          document.getElementById("createBugForm").reset();
+          getAllBugs();
+        } else {
+          showMessage("createMessage", "✗ Failed to create bug", "error");
+        }
+      } catch (err) {
+        showMessage("createMessage", `✗ Error: ${err.message}`, "error");
+      }
+    });
+
+    // Get All Bugs
+    async function getAllBugs() {
+      try {
+        const res = await fetch(`${API_URL}/bugs`);
+        const bugs = await res.json();
+
+        const listEl = document.getElementById("bugsList");
+        
+        if (bugs.length === 0) {
+          listEl.innerHTML = "<p>No bugs found</p>";
+          return;
+        }
+
+        listEl.innerHTML = bugs.map(bug => `
+          <div class="bug-item">
+            <h3>#${bug.id} - ${bug.title}</h3>
+            <div class="bug-info">
+              <p><strong>Status:</strong> ${bug.status}</p>
+              <p><strong>Priority:</strong> ${bug.priority || "N/A"}</p>
+              <p><strong>Description:</strong> ${bug.description || "N/A"}</p>
+            </div>
+          </div>
+        `).join("");
+
+        showMessage("listMessage", `✓ Found ${bugs.length} bug(s)`, "success");
+      } catch (err) {
+        showMessage("listMessage", `✗ Error: ${err.message}`, "error");
+      }
+    }
+
+    // Update Bug
+    async function updateBug() {
+      const id = document.getElementById("updateId").value;
+      const status = document.getElementById("updateStatus").value;
+
+      if (!id) {
+        showMessage("updateMessage", "✗ Please enter a bug ID", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/bugs/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status })
+        });
+
+        if (res.ok) {
+          showMessage("updateMessage", "✓ Bug updated successfully", "success");
+          document.getElementById("updateId").value = "";
+          getAllBugs();
+        } else {
+          showMessage("updateMessage", "✗ Bug not found", "error");
+        }
+      } catch (err) {
+        showMessage("updateMessage", `✗ Error: ${err.message}`, "error");
+      }
+    }
+
+    // Delete Bug
+    async function deleteBug() {
+      const id = document.getElementById("deleteId").value;
+
+      if (!id) {
+        showMessage("deleteMessage", "✗ Please enter a bug ID", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/bugs/${id}`, {
+          method: "DELETE"
+        });
+
+        if (res.ok) {
+          showMessage("deleteMessage", "✓ Bug deleted successfully", "success");
+          document.getElementById("deleteId").value = "";
+          getAllBugs();
+        } else {
+          showMessage("deleteMessage", "✗ Bug not found", "error");
+        }
+      } catch (err) {
+        showMessage("deleteMessage", `✗ Error: ${err.message}`, "error");
+      }
+    }
+
+    // Load bugs on page load
+    getAllBugs();
+  </script>
+</body>
+</html>
